@@ -1,0 +1,66 @@
+ekf_node:
+  ros__parameters:
+    # EKF 输出频率，单位 Hz。
+    frequency: 30.0
+
+    # 超过该时间没有收到某个传感器数据，就认为该传感器暂时超时。
+    sensor_timeout: 0.2
+
+    # 水面 USV 做二维定位建图，忽略 z 方向运动对状态估计的影响。
+    two_d_mode: true
+
+    # 由 EKF 发布 odom -> base_link。
+    publish_tf: true
+
+    # TF 坐标系设置：
+    # slam_toolbox 发布 map -> odom；
+    # EKF 发布 odom -> base_link。
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+
+    # 状态量顺序：
+    # [x, y, z,
+    #  roll, pitch, yaw,
+    #  vx, vy, vz,
+    #  vroll, vpitch, vyaw,
+    #  ax, ay, az]
+
+    # GPS 经纬度先由 gps_odometry_node 转成局部平面 odom 坐标。
+    odom0: /usv/odom/gps
+
+    # 当前 GPS odom 只融合 x/y 位置。
+    odom0_config: [true, true, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    odom0_queue_size: 10
+
+    # GPS odom 是绝对位置，不做差分或相对处理。
+    odom0_differential: false
+    odom0_relative: false
+
+    # STM32 解析后发布的 IMU 姿态话题。
+    imu0: /usv/imu/data
+
+    # 当前 IMU 融合 roll/pitch/yaw。
+    # 如果后续提供 gyro_x/y/z，要把 vroll/vpitch/vyaw 对应位置改成 true：
+    # 第 10、11、12 项，即下面第四组三个布尔值。
+    imu0_config: [false, false, false,
+                  true, true, true,
+                  false, false, false,
+                  false, false, false,
+                  false, false, false]
+    imu0_queue_size: 10
+
+    # 姿态角本身是绝对角度，不做差分或相对处理。
+    imu0_differential: false
+    imu0_relative: false
+
+    # 当前 IMU 消息没有可靠线加速度，二维建图暂不使用线加速度。
+    imu0_remove_gravitational_acceleration: false
+
+    # 保持与仿真工程相近的 EKF 输入结构：GPS 位置 + IMU 姿态。
+    # 三轴角速度暂时关闭，等真实电子罗盘/AHRS 提供后再启用。

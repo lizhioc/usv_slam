@@ -1,0 +1,91 @@
+slam_toolbox:
+  ros__parameters:
+    # 后端优化器配置，沿用仿真工程的 slam_toolbox + Ceres 设置。
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: None
+
+    # 坐标系：
+    # EKF 发布 odom -> base_link；
+    # slam_toolbox 根据雷达匹配发布 map -> odom。
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+
+    # 思岚 S2 雷达话题，由 rplidar_ros 发布。
+    scan_topic: /scan
+
+    # mapping 表示在线建图模式。
+    use_map_saver: true
+    mode: mapping
+
+    # 基本运行参数。
+    debug_logging: false
+    throttle_scans: 1
+    transform_publish_period: 0.02
+    map_update_interval: 2.0
+
+    # 地图分辨率，单位米/栅格。
+    resolution: 0.05
+
+    # 雷达有效距离范围。S2 实测可按环境再调。
+    min_laser_range: 0.15
+    max_laser_range: 30.0
+
+    # 扫描处理和 TF 等待相关参数。
+    minimum_time_interval: 0.5
+    transform_timeout: 0.2
+    tf_buffer_duration: 30.0
+    stack_size_to_use: 40000000
+    enable_interactive_mode: true
+
+    # scan matching 和回环检测参数。
+    use_scan_matching: true
+    use_scan_barycenter: true
+
+    # 船移动超过该距离/角度后，slam_toolbox 更积极地接纳新约束。
+    minimum_travel_distance: 0.3
+    minimum_travel_heading: 0.3
+
+    # 局部扫描缓存与相邻扫描匹配参数。
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 10.0
+    link_match_minimum_response_fine: 0.1
+    link_scan_maximum_distance: 1.5
+
+    # 回环检测参数。水面环境特征少时可以先保持保守。
+    loop_search_maximum_distance: 3.0
+    do_loop_closing: true
+    loop_match_minimum_chain_size: 10
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine: 0.45
+
+    # 局部匹配搜索窗口。
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+
+    # 回环匹配搜索窗口。
+    loop_search_space_dimension: 8.0
+    loop_search_space_resolution: 0.05
+    loop_search_space_smear_deviation: 0.03
+
+    # 位移和角度约束惩罚项。
+    distance_variance_penalty: 0.5
+    angle_variance_penalty: 1.0
+
+    # 粗细角度搜索参数。
+    fine_search_angle_offset: 0.00349
+    coarse_search_angle_offset: 0.349
+    coarse_angle_resolution: 0.0349
+
+    # 匹配响应阈值和占据栅格判定阈值。
+    minimum_angle_penalty: 0.9
+    minimum_distance_penalty: 0.5
+    use_response_expansion: true
+    min_pass_through: 2
+    occupancy_threshold: 0.1
