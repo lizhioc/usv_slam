@@ -28,6 +28,11 @@ GPS 适配
   -> slam_toolbox
   -> /map
   -> TF: map -> odom
+
+船体模型
+  -> robot_state_publisher
+  -> /robot_description
+  -> TF: base_link -> lidar_link/gps_link/imu_link/...
 ```
 
 当前 EKF 融合 GPS 的 x/y 位置和 IMU 的 roll/pitch/yaw。三轴角速度 `angular_velocity_x/y/z` 暂时没有启用，等提供后再打开。
@@ -51,6 +56,8 @@ source /opt/ros/humble/setup.bash
 source install/setup.bash
 ros2 launch usvslam_localization_mapping localization_mapping.launch.py
 ```
+
+RViz 中会显示 `/map`、`/scan`、`/odometry/filtered`、TF 和从仿真工程移植过来的无人船 RobotModel。
 
 SSH 登录但要显示到 Jetson 本机屏幕时：
 
@@ -92,12 +99,21 @@ ros2 run tf2_ros tf2_echo odom base_link
 ros2 run tf2_ros tf2_echo map base_link
 ```
 
-保存地图：
+保存地图，保存时自定义地图名称，文件会保存到当前工作空间的 `maps` 文件夹下：
 
 ```bash
-mkdir -p /home/jetson/usvslam_ws/maps
-ros2 run nav2_map_server map_saver_cli -f /home/jetson/usvslam_ws/maps/usvslam_map
+MAP_NAME=my_map
+ros2 run nav2_map_server map_saver_cli -f /home/jetson/usvslam_ws/maps/${MAP_NAME}
 ```
+
+例如 `MAP_NAME=test1` 会生成：
+
+```text
+/home/jetson/usvslam_ws/maps/test1.yaml
+/home/jetson/usvslam_ws/maps/test1.pgm
+```
+
+如果同名地图已经存在，建议换一个新的 `MAP_NAME`，或者先删除旧的同名 `.yaml` 和 `.pgm` 文件。
 
 ## 常用参数
 
@@ -110,3 +126,50 @@ ros2 launch usvslam_localization_mapping localization_mapping.launch.py \
 ```
 
 如果雷达安装位置不是 `base_link` 原点，需要修改 `localization_mapping.launch.py` 里的 `base_link -> laser` 静态变换。
+
+## 雷达方向调整
+
+当前雷达数据使用独立的 `laser` 坐标系，默认静态变换为：
+
+```text
+base_link -> laser
+x=0.2, y=0.0, z=0.45, roll=0, pitch=0, yaw=3.14159
+```
+
+当前思岚 S2 的默认安装方向已经按实测反转 180 度，`lidar_yaw` 默认就是 `3.14159`，正常启动时不需要再指定：
+
+```bash
+ros2 launch usvslam_localization_mapping localization_mapping.launch.py
+```
+
+如果后续重新安装雷达，RViz 里 `/scan` 方向又和船体模型不一致，可以再通过启动参数临时调整：
+
+```text
+雷达前后反了：lidar_yaw:=0.0 或 lidar_yaw:=3.14159
+雷达向左偏 90 度：lidar_yaw:=1.5708
+雷达向右偏 90 度：lidar_yaw:=-1.5708
+扫描方向镜像或顺逆时针不对：尝试 lidar_inverted:=true
+前后方向仍不对：尝试 lidar_flip_x_axis:=true
+```
+
+也可以同时指定：
+
+```bash
+ros2 launch usvslam_localization_mapping localization_mapping.launch.py \
+  lidar_yaw:=3.14159 \
+  lidar_inverted:=true
+```
+
+## 静止时模型轻微漂移
+
+如果船没有动，但 RViz 里的模型或 EKF 箭头在缓慢移动，通常是 GPS 经纬度抖动导致的。当前 `/usv/odom/gps` 由 GPS 经纬度换算成本地 x/y，GPS 在静止时也可能产生几十厘米到数米的跳动，EKF 会跟随这个位置变化。
+
+可以用下面命令检查：
+
+```bash
+ros2 topic echo /usv/gps/fix
+ros2 topic echo /usv/odom/gps
+ros2 topic echo /odometry/filtered
+```
+
+如果静止时 `/usv/odom/gps` 的 x/y 一直变化，说明主要是 GPS 抖动。后续可以通过增大 GPS 协方差、增加静止检测、融合真实 yaw/速度或使用更稳定的定位源来减小漂移。

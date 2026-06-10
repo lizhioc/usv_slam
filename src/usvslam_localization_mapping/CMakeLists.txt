@@ -28,7 +28,9 @@ install(TARGETS
 
 install(DIRECTORY
   config
+  description
   launch
+  models
   rviz
   DESTINATION share/${PROJECT_NAME}
 )

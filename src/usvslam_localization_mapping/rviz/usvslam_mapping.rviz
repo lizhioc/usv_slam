@@ -86,7 +86,7 @@ Visualization Manager:
       Class: rviz_default_plugins/Odometry
       Color: 85; 170; 255
       Enabled: true
-      Keep: 300
+      Keep: 50
       Name: EKF Odometry
       Position Tolerance: 0.1
       Shape: Arrow
@@ -96,6 +96,18 @@ Visualization Manager:
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /odometry/filtered
+      Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Description File: ""
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /robot_description
+      Enabled: true
+      Name: RobotModel
       Value: true
     - Class: rviz_default_plugins/TF
       Enabled: true

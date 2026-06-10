@@ -3,8 +3,9 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
 
@@ -19,9 +20,21 @@ def generate_launch_description():
     serial_device = LaunchConfiguration("serial_device")
     lidar_serial_port = LaunchConfiguration("lidar_serial_port")
     lidar_frame = LaunchConfiguration("lidar_frame")
+    lidar_x = LaunchConfiguration("lidar_x")
+    lidar_y = LaunchConfiguration("lidar_y")
+    lidar_z = LaunchConfiguration("lidar_z")
+    lidar_roll = LaunchConfiguration("lidar_roll")
+    lidar_pitch = LaunchConfiguration("lidar_pitch")
+    lidar_yaw = LaunchConfiguration("lidar_yaw")
+    lidar_inverted = LaunchConfiguration("lidar_inverted")
+    lidar_flip_x_axis = LaunchConfiguration("lidar_flip_x_axis")
     slam_params_file = LaunchConfiguration("slam_params_file")
     ekf_params_file = LaunchConfiguration("ekf_params_file")
     rviz_config = LaunchConfiguration("rviz_config")
+    xacro_path = PathJoinSubstitution(
+        [package_share, "description", "roboboat", "roboboat.xacro"]
+    )
+    robot_description = ParameterValue(Command(["xacro ", xacro_path]), value_type=str)
 
     return LaunchDescription(
         [
@@ -33,6 +46,14 @@ def generate_launch_description():
             DeclareLaunchArgument("serial_device", default_value="/dev/ttyTHS1"),
             DeclareLaunchArgument("lidar_serial_port", default_value="/dev/ttyUSB0"),
             DeclareLaunchArgument("lidar_frame", default_value="laser"),
+            DeclareLaunchArgument("lidar_x", default_value="0.2"),
+            DeclareLaunchArgument("lidar_y", default_value="0.0"),
+            DeclareLaunchArgument("lidar_z", default_value="0.45"),
+            DeclareLaunchArgument("lidar_roll", default_value="0.0"),
+            DeclareLaunchArgument("lidar_pitch", default_value="0.0"),
+            DeclareLaunchArgument("lidar_yaw", default_value="3.14159"),
+            DeclareLaunchArgument("lidar_inverted", default_value="false"),
+            DeclareLaunchArgument("lidar_flip_x_axis", default_value="false"),
             DeclareLaunchArgument(
                 "slam_params_file",
                 default_value=PathJoinSubstitution(
@@ -50,6 +71,26 @@ def generate_launch_description():
                 ),
             ),
             SetEnvironmentVariable("DISPLAY", display),
+            Node(
+                package="robot_state_publisher",
+                executable="robot_state_publisher",
+                name="robot_state_publisher",
+                output="screen",
+                parameters=[
+                    {"use_sim_time": False},
+                    {"robot_description": robot_description},
+                ],
+            ),
+            Node(
+                package="joint_state_publisher",
+                executable="joint_state_publisher",
+                name="joint_state_publisher",
+                output="screen",
+                parameters=[
+                    {"use_sim_time": False},
+                    {"robot_description": robot_description},
+                ],
+            ),
             Node(
                 package="usvslam_serial",
                 executable="serial_receiver",
@@ -80,7 +121,8 @@ def generate_launch_description():
                         "serial_port": lidar_serial_port,
                         "serial_baudrate": 1000000,
                         "frame_id": lidar_frame,
-                        "inverted": False,
+                        "inverted": ParameterValue(lidar_inverted, value_type=bool),
+                        "flip_x_axis": ParameterValue(lidar_flip_x_axis, value_type=bool),
                         "angle_compensate": True,
                         "scan_mode": "DenseBoost",
                     }
@@ -92,17 +134,17 @@ def generate_launch_description():
                 name="base_to_laser_tf",
                 arguments=[
                     "--x",
-                    "0.0",
+                    lidar_x,
                     "--y",
-                    "0.0",
+                    lidar_y,
                     "--z",
-                    "0.0",
+                    lidar_z,
                     "--roll",
-                    "0.0",
+                    lidar_roll,
                     "--pitch",
-                    "0.0",
+                    lidar_pitch,
                     "--yaw",
-                    "0.0",
+                    lidar_yaw,
                     "--frame-id",
                     "base_link",
                     "--child-frame-id",
