@@ -37,6 +37,24 @@ GPS 适配
 
 当前 EKF 融合 GPS 的 x/y 位置和 IMU 的 roll/pitch/yaw。三轴角速度 `angular_velocity_x/y/z` 暂时没有启用，等提供后再打开。
 
+## 数据解析示例
+
+STM32 通过 `/dev/ttyTHS1` 发送 54 字节数据帧，`serial_receiver.cpp` 会完成帧头搜索、CRC 校验、字段解析，并发布 GPS、IMU 和速度相关 ROS 2 标准话题。
+
+![串口接收与解析日志](docs/images/serlog.gif)
+
+## 建图效果
+
+RViz 中可以同时查看无人船模型、思岚 S2 雷达扫描、EKF 里程计、TF 和 `slam_toolbox` 生成的二维栅格地图。
+
+放大视角：
+
+![USV SLAM 放大视角](docs/images/slam1.gif)
+
+缩小视角：
+
+![USV SLAM 缩小视角](docs/images/slam2.gif)
+
 ## 编译
 
 ```bash

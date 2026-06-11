@@ -1,6 +1,8 @@
 build/
 install/
 log/
+maps/*
+!maps/.gitkeep
 *.pyc
 __pycache__/
 .DS_Store
