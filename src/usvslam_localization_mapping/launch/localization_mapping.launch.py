@@ -106,6 +106,7 @@ def generate_launch_description():
                         "imu_topic": "/usv/imu/data",
                         "twist_topic": "/usv/twist",
                         "compass_heading_to_ros_yaw": True,
+                        "gps_position_variance": 25.0,
                     }
                 ],
             ),
@@ -162,6 +163,7 @@ def generate_launch_description():
                         "odom_topic": "/usv/odom/gps",
                         "odom_frame": "odom",
                         "base_frame": "base_link",
+                        "position_variance": 25.0,
                     }
                 ],
             ),

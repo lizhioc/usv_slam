@@ -197,7 +197,7 @@ public:
     gps_frame_id_ = declare_parameter<std::string>("gps_frame_id", "gps_link");
     imu_frame_id_ = declare_parameter<std::string>("imu_frame_id", "imu_link");
     base_frame_id_ = declare_parameter<std::string>("base_frame_id", "base_link");
-    gps_position_variance_ = declare_parameter<double>("gps_position_variance", 4.0);
+    gps_position_variance_ = declare_parameter<double>("gps_position_variance", 25.0);
     orientation_variance_ = declare_parameter<double>("orientation_variance", 0.05);
 
     read_chunk_size_ = std::clamp(read_chunk_size_, 1, 4096);
@@ -468,7 +468,7 @@ private:
   std::string gps_frame_id_;
   std::string imu_frame_id_;
   std::string base_frame_id_;
-  double gps_position_variance_ {4.0};
+  double gps_position_variance_ {25.0};
   double orientation_variance_ {0.05};
   int fd_ {-1};
   bool has_old_termios_ {false};

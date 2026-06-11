@@ -35,7 +35,7 @@ public:
     odom_topic_ = declare_parameter<std::string>("odom_topic", "/usv/odom/gps");
     odom_frame_ = declare_parameter<std::string>("odom_frame", "odom");
     base_frame_ = declare_parameter<std::string>("base_frame", "base_link");
-    position_variance_ = declare_parameter<double>("position_variance", 4.0);
+    position_variance_ = declare_parameter<double>("position_variance", 25.0);
 
     const double configured_origin_lat =
       declare_parameter<double>("origin_latitude", std::numeric_limits<double>::quiet_NaN());
@@ -105,7 +105,7 @@ private:
   double origin_latitude_ {};
   double origin_longitude_ {};
   double origin_latitude_rad_ {};
-  double position_variance_ {4.0};
+  double position_variance_ {25.0};
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_;
   rclcpp::Subscription<sensor_msgs::msg::NavSatFix>::SharedPtr gps_sub_;
 };
