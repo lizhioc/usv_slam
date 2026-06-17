@@ -1,6 +1,6 @@
 # USV SLAM 工作空间
 
-本工作空间用于实船上的定位与二维激光建图，当前使用 STM32 串口数据、思岚 S2 激光雷达、`robot_localization` 的 EKF，以及 `slam_toolbox`。
+本工作空间用于实船上的定位、二维激光建图和静态地图全局路径规划，当前使用 STM32 串口数据、思岚 S2 激光雷达、`robot_localization` 的 EKF、`slam_toolbox` 和 Nav2 全局规划器。
 
 ## 当前数据链路
 
@@ -28,6 +28,13 @@ GPS 适配
   -> slam_toolbox
   -> /map
   -> TF: map -> odom
+
+静态地图规划
+  -> nav2_map_server
+  -> nav2_amcl
+  -> nav2_planner
+  -> usvslam_navigation/rviz_goal_planner
+  -> /planned_global_path nav_msgs/Path
 
 船体模型
   -> robot_state_publisher
@@ -89,6 +96,42 @@ ros2 launch usvslam_localization_mapping localization_mapping.launch.py display:
 ```bash
 ros2 launch usvslam_localization_mapping localization_mapping.launch.py rviz:=false
 ```
+
+## 启动静态地图规划
+
+该模式会启动串口、雷达、RobotModel、GPS 里程计、EKF、静态地图、AMCL、Nav2 planner 和 RViz，但会关闭 `slam_toolbox` 建图。默认地图是：
+
+```text
+/home/jetson/usvslam_ws/maps/nanshan_lake.yaml
+```
+
+启动：
+
+```bash
+cd /home/jetson/usvslam_ws
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+ros2 launch usvslam_navigation static_navigation.launch.py
+```
+
+在 RViz 中先用 `2D Pose Estimate` 给 AMCL 初始位姿，再用 `2D Goal Pose` 点目标点。节点会调用 `compute_path_to_pose`，并把结果发布为：
+
+```text
+/planned_global_path  nav_msgs/Path
+```
+
+这一路只做静态地图路径规划，不做路径跟踪，不发布 `/cmd_vel_nav`，也不向 STM32 下发控制或路径点。
+
+如果不打开 RViz，可以直接给起点和终点规划；运行前仍需要已有可用的 `map -> base_link` TF，例如 AMCL 已经收到初始位姿，或者外部定位节点正在发布 `map -> odom`：
+
+```bash
+ros2 launch usvslam_navigation static_navigation.launch.py rviz:=false
+ros2 run usvslam_navigation global_path_client --ros-args \
+  -p start_x:=0.0 -p start_y:=0.0 \
+  -p goal_x:=10.0 -p goal_y:=5.0
+```
+
+如果已有可用的 `map -> base_link` TF，也可以不传 `start_x/start_y`，规划器会使用当前船位作为起点。
 
 ## 常用检查命令
 
