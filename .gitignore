@@ -1,6 +1,7 @@
 build/
 install/
 log/
+/src/rplidar_ros/
 maps/*
 !maps/.gitkeep
 *.pyc

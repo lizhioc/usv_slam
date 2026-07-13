@@ -48,6 +48,14 @@ GPS 适配
 
 STM32 通过 `/dev/ttyTHS1` 发送 54 字节数据帧，`serial_receiver.cpp` 会完成帧头搜索、CRC 校验、字段解析，并发布 GPS、IMU 和速度相关 ROS 2 标准话题。
 
+如果要先查看是否接收到单片机传感器数据包，则运行：
+
+```bash
+ros2 launch usvslam_serial serial_receiver.launch.py
+```
+
+确认有数据后请关闭该节点，避免运行后续 launch 命令时重复启动。
+
 ![串口接收与解析日志](docs/images/serlog.gif)
 
 ## 建图效果
@@ -61,6 +69,26 @@ RViz 中可以同时查看无人船模型、思岚 S2 雷达扫描、EKF 里程�
 缩小视角：
 
 ![USV SLAM 缩小视角](docs/images/slam2.gif)
+
+## 拉取思岚雷达驱动
+
+本仓库不包含 `rplidar_ros` 功能包。拉取本工作空间后，请根据本机操作系统、ROS 版本和所使用的思岚雷达型号，自行选择匹配的 `rplidar_ros` 版本或分支。
+
+当前工程使用 ROS 2，因此以官方仓库的 `ros2` 分支为例。在工作空间根目录执行：
+
+```bash
+git clone --branch ros2 --single-branch \
+  https://github.com/Slamtec/rplidar_ros.git \
+  src/rplidar_ros
+```
+
+功能包应位于以下目录：
+
+```text
+<工作空间根目录>/src/rplidar_ros
+```
+
+拉取完成后，再按下文步骤安装依赖并编译工作空间。
 
 ## 编译
 
